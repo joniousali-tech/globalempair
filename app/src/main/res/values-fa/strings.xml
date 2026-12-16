@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">امپراتوری جهانی</string>
+    <string name="auth_title">امپراتوری جهانی</string>
+    <string name="auth_subtitle">شبیه‌سازی چندنفره اقتصاد، شرکت‌ها، بازارهای مالی و سیاست</string>
+    <string name="sign_in_google">ورود با حساب گوگل</string>
+    <string name="cd_hero_banner">بنر افق مالی و نقشه جهانی امپراتوری جهانی</string>
+</resources>

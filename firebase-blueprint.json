@@ -1,0 +1,530 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Player personal life, career, skills, needs, and treasury profile.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "empireTitle": { "type": "string" },
+        "countryId": { "type": "string" },
+        "cityId": { "type": "string" },
+        "currencyCode": { "type": "string" },
+        "cashBalance": { "type": "number" },
+        "bankBalance": { "type": "number" },
+        "netWorth": { "type": "number" },
+        "monthlyIncome": { "type": "number" },
+        "occupation": { "type": "string" },
+        "employerId": { "type": "string" },
+        "employerName": { "type": "string" },
+        "salary": { "type": "number" },
+        "educationLevel": { "type": "string" },
+        "specialization": { "type": "string" },
+        "skillFinance": { "type": "integer" },
+        "skillManagement": { "type": "integer" },
+        "skillTrade": { "type": "integer" },
+        "skillPolitics": { "type": "integer" },
+        "health": { "type": "integer" },
+        "energy": { "type": "integer" },
+        "hunger": { "type": "integer" },
+        "reputation": { "type": "integer" },
+        "creditScore": { "type": "integer" },
+        "politicalRole": { "type": "string" },
+        "governedCountryId": { "type": "string" },
+        "bankrupt": { "type": "boolean" },
+        "miningHashRate": { "type": "integer" },
+        "achievementsCount": { "type": "integer" },
+        "totalTicksSimulated": { "type": "integer" },
+        "lastSimulatedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "countryId", "cityId", "cashBalance", "createdAt", "updatedAt"]
+    },
+    "ServerClockSync": {
+      "title": "ServerClockSync",
+      "description": "Authoritative Firestore server timestamp probe for offline progression.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "serverTime": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "serverTime"]
+    },
+    "BankAccountRecord": {
+      "title": "BankAccountRecord",
+      "description": "Personal, business, brokerage, or crypto wallet account.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "bankId": { "type": "string" },
+        "bankName": { "type": "string" },
+        "accountType": { "type": "string", "enum": ["PERSONAL", "BUSINESS", "BROKERAGE", "CRYPTO_WALLET"] },
+        "currencyCode": { "type": "string" },
+        "balance": { "type": "number" },
+        "interestRate": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "bankId", "bankName", "accountType", "currencyCode", "balance", "createdAt", "updatedAt"]
+    },
+    "PlayerBusiness": {
+      "title": "PlayerBusiness",
+      "description": "Player-owned enterprise with inventory, branches, payroll, and debt.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "publicCompanyId": { "type": "string" },
+        "name": { "type": "string" },
+        "industry": { "type": "string" },
+        "countryId": { "type": "string" },
+        "cityId": { "type": "string" },
+        "cashReserve": { "type": "number" },
+        "revenuePerTick": { "type": "number" },
+        "expensesPerTick": { "type": "number" },
+        "inventoryUnits": { "type": "integer" },
+        "warehouseCapacity": { "type": "integer" },
+        "branchesCount": { "type": "integer" },
+        "employeesCount": { "type": "integer" },
+        "avgSalary": { "type": "number" },
+        "debtAmount": { "type": "number" },
+        "valuation": { "type": "number" },
+        "creditRating": { "type": "string" },
+        "status": { "type": "string", "enum": ["ACTIVE", "SUSPENDED", "RESTRUCTURING", "BANKRUPT", "ACQUIRED"] },
+        "publiclyTraded": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "industry", "countryId", "cityId", "status", "createdAt", "updatedAt"]
+    },
+    "PortfolioHolding": {
+      "title": "PortfolioHolding",
+      "description": "Holdings across stocks, crypto, forex, commodities, and investment projects.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "assetClass": { "type": "string", "enum": ["STOCK", "CRYPTO", "FOREX", "COMMODITY", "REAL_ESTATE", "INFRASTRUCTURE"] },
+        "symbol": { "type": "string" },
+        "name": { "type": "string" },
+        "quantity": { "type": "number" },
+        "avgCost": { "type": "number" },
+        "currentPrice": { "type": "number" },
+        "dividendYield": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "assetClass", "symbol", "name", "quantity", "avgCost", "currentPrice", "createdAt", "updatedAt"]
+    },
+    "BondPosition": {
+      "title": "BondPosition",
+      "description": "Government and corporate debt bond holdings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "issuerName": { "type": "string" },
+        "bondType": { "type": "string", "enum": ["GOVERNMENT", "CORPORATE"] },
+        "principal": { "type": "number" },
+        "couponRate": { "type": "number" },
+        "accruedInterest": { "type": "number" },
+        "ticksRemaining": { "type": "integer" },
+        "status": { "type": "string", "enum": ["ACTIVE", "MATURED", "DEFAULTED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "issuerName", "bondType", "principal", "couponRate", "status", "createdAt", "updatedAt"]
+    },
+    "DerivativePosition": {
+      "title": "DerivativePosition",
+      "description": "Futures and options contracts for risk management and speculation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "underlyingSymbol": { "type": "string" },
+        "contractType": { "type": "string", "enum": ["FUTURE", "CALL_OPTION", "PUT_OPTION"] },
+        "direction": { "type": "string", "enum": ["LONG", "SHORT"] },
+        "strikePrice": { "type": "number" },
+        "entryPrice": { "type": "number" },
+        "notionalUnits": { "type": "number" },
+        "marginLocked": { "type": "number" },
+        "ticksToExpiry": { "type": "integer" },
+        "status": { "type": "string", "enum": ["OPEN", "SETTLED", "EXPIRED"] },
+        "realizedPnl": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "underlyingSymbol", "contractType", "direction", "strikePrice", "entryPrice", "notionalUnits", "status", "createdAt", "updatedAt"]
+    },
+    "LoanRecord": {
+      "title": "LoanRecord",
+      "description": "Personal, business, mortgage, or central liquidity loans.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "lenderName": { "type": "string" },
+        "loanType": { "type": "string", "enum": ["PERSONAL", "BUSINESS", "MORTGAGE", "CENTRAL_LIQUIDITY"] },
+        "principal": { "type": "number" },
+        "remainingBalance": { "type": "number" },
+        "interestRate": { "type": "number" },
+        "status": { "type": "string", "enum": ["ACTIVE", "RESTRUCTURED", "DEFAULTED", "PAID"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "lenderName", "loanType", "principal", "remainingBalance", "interestRate", "status", "createdAt", "updatedAt"]
+    },
+    "PhysicalAsset": {
+      "title": "PhysicalAsset",
+      "description": "Vehicles, trucks, ships, aircraft, factories, warehouses, land, buildings, ports, airports, equipment.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "category": { "type": "string" },
+        "name": { "type": "string" },
+        "countryId": { "type": "string" },
+        "purchaseValue": { "type": "number" },
+        "currentValue": { "type": "number" },
+        "maintenancePerTick": { "type": "number" },
+        "yieldPerTick": { "type": "number" },
+        "conditionPct": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "category", "name", "countryId", "purchaseValue", "currentValue", "createdAt", "updatedAt"]
+    },
+    "TradeContract": {
+      "title": "TradeContract",
+      "description": "Global supply chain shipment, tender, or auction contract.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "commodity": { "type": "string" },
+        "transportMode": { "type": "string", "enum": ["SHIPPING", "AIR", "LAND", "WAREHOUSE"] },
+        "originCountry": { "type": "string" },
+        "destCountry": { "type": "string" },
+        "units": { "type": "integer" },
+        "contractValue": { "type": "number" },
+        "tariffPaid": { "type": "number" },
+        "ticksRemaining": { "type": "integer" },
+        "status": { "type": "string", "enum": ["IN_TRANSIT", "DELIVERED", "AUCTION_ACTIVE", "CANCELLED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "commodity", "transportMode", "originCountry", "destCountry", "units", "status", "createdAt", "updatedAt"]
+    },
+    "LedgerEntry": {
+      "title": "LedgerEntry",
+      "description": "Immutable financial audit ledger entry with idempotency key.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "idempotencyKey": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "amount": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "balanceAfter": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "idempotencyKey", "category", "description", "amount", "taxAmount", "balanceAfter", "createdAt"]
+    },
+    "TaxRecord": {
+      "title": "TaxRecord",
+      "description": "Taxation assessment and audit record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "taxType": { "type": "string" },
+        "countryId": { "type": "string" },
+        "taxableAmount": { "type": "number" },
+        "taxPaid": { "type": "number" },
+        "exemptionApplied": { "type": "number" },
+        "auditStatus": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "taxType", "countryId", "taxableAmount", "taxPaid", "auditStatus", "createdAt"]
+    },
+    "SocialRelationship": {
+      "title": "SocialRelationship",
+      "description": "Family, mentor, and business social network connection.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "personName": { "type": "string" },
+        "relationType": { "type": "string" },
+        "trustLevel": { "type": "integer" },
+        "supportBonus": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "personName", "relationType", "trustLevel", "createdAt", "updatedAt"]
+    },
+    "WorkHistoryEntry": {
+      "title": "WorkHistoryEntry",
+      "description": "Player career and executive history record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "roleTitle": { "type": "string" },
+        "companyName": { "type": "string" },
+        "countryId": { "type": "string" },
+        "salary": { "type": "number" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "roleTitle", "companyName", "countryId", "salary", "status", "createdAt", "updatedAt"]
+    },
+    "EmpireNotification": {
+      "title": "EmpireNotification",
+      "description": "Activity history, world event alerts, and offline progression reports.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "category": { "type": "string" },
+        "readFlag": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message", "category", "readFlag", "createdAt", "updatedAt"]
+    },
+    "WorldCountry": {
+      "title": "WorldCountry",
+      "description": "Persistent sovereign nation state with economy, resources, taxes, and government.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "code": { "type": "string" },
+        "capital": { "type": "string" },
+        "currencyCode": { "type": "string" },
+        "fxToUsd": { "type": "number" },
+        "populationMillions": { "type": "number" },
+        "gdpBillions": { "type": "number" },
+        "inflationRate": { "type": "number" },
+        "centralBankRate": { "type": "number" },
+        "incomeTaxRate": { "type": "number" },
+        "corporateTaxRate": { "type": "number" },
+        "salesTaxRate": { "type": "number" },
+        "importTariffRate": { "type": "number" },
+        "exportTariffRate": { "type": "number" },
+        "publicDebtBillions": { "type": "number" },
+        "treasuryBalanceBillions": { "type": "number" },
+        "infrastructureScore": { "type": "integer" },
+        "portsCount": { "type": "integer" },
+        "airportsCount": { "type": "integer" },
+        "resources": { "type": "array" },
+        "industries": { "type": "array" },
+        "cities": { "type": "array" },
+        "tradeAgreementWith": { "type": "array" },
+        "governorUserId": { "type": "string" },
+        "governorName": { "type": "string" },
+        "cabinetSummary": { "type": "string" },
+        "activeLaw": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "code", "capital", "currencyCode", "fxToUsd", "createdAt", "updatedAt"]
+    },
+    "PublicCompany": {
+      "title": "PublicCompany",
+      "description": "Global registry of NPC and player corporations on exchanges and job markets.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "ticker": { "type": "string" },
+        "industry": { "type": "string" },
+        "countryId": { "type": "string" },
+        "cityId": { "type": "string" },
+        "sharePrice": { "type": "number" },
+        "totalShares": { "type": "integer" },
+        "availableShares": { "type": "integer" },
+        "dividendYield": { "type": "number" },
+        "valuation": { "type": "number" },
+        "revenuePerTick": { "type": "number" },
+        "profitMargin": { "type": "number" },
+        "employeeCount": { "type": "integer" },
+        "openJobsCount": { "type": "integer" },
+        "salaryOffered": { "type": "number" },
+        "creditRating": { "type": "string" },
+        "status": { "type": "string" },
+        "publiclyTraded": { "type": "boolean" },
+        "npcControlled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "ticker", "industry", "countryId", "sharePrice", "totalShares", "availableShares", "status", "createdAt", "updatedAt"]
+    },
+    "TradeOffer": {
+      "title": "TradeOffer",
+      "description": "Global wholesale, retail, import/export, auction, and tender marketplace offers.",
+      "type": "object",
+      "properties": {
+        "sellerId": { "type": "string" },
+        "sellerName": { "type": "string" },
+        "marketTier": { "type": "string" },
+        "commodity": { "type": "string" },
+        "category": { "type": "string" },
+        "countryId": { "type": "string" },
+        "unitsAvailable": { "type": "integer" },
+        "unitPrice": { "type": "number" },
+        "tariffRate": { "type": "number" },
+        "transportCost": { "type": "number" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sellerId", "sellerName", "marketTier", "commodity", "countryId", "unitsAvailable", "unitPrice", "status", "createdAt", "updatedAt"]
+    },
+    "FinancialInstitution": {
+      "title": "FinancialInstitution",
+      "description": "Commercial, central, investment banks, brokers, insurers, funds, and exchanges.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "institutionType": { "type": "string" },
+        "countryId": { "type": "string" },
+        "depositRate": { "type": "number" },
+        "loanRate": { "type": "number" },
+        "reserveRatio": { "type": "number" },
+        "capitalBillions": { "type": "number" },
+        "creditRating": { "type": "string" },
+        "npcControlled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "institutionType", "countryId", "depositRate", "loanRate", "capitalBillions", "createdAt", "updatedAt"]
+    },
+    "WorldEvent": {
+      "title": "WorldEvent",
+      "description": "Dynamic macroeconomic and geopolitical world events.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "scope": { "type": "string" },
+        "countryId": { "type": "string" },
+        "affectedIndustry": { "type": "string" },
+        "severity": { "type": "integer" },
+        "priceMultiplier": { "type": "number" },
+        "growthImpact": { "type": "number" },
+        "durationTicks": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "scope", "affectedIndustry", "severity", "active", "createdAt", "updatedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public empire rankings across wealth, business, investment, credit, and output.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "empireTitle": { "type": "string" },
+        "countryId": { "type": "string" },
+        "netWorth": { "type": "number" },
+        "monthlyIncome": { "type": "number" },
+        "companyValue": { "type": "number" },
+        "investmentReturnPct": { "type": "number" },
+        "assetsValue": { "type": "number" },
+        "creditScore": { "type": "integer" },
+        "industrialOutput": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "countryId", "netWorth", "creditScore", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Player personal profile and treasury state"
+    },
+    "/users/{userId}/sync/{syncId}": {
+      "schema": { "$ref": "#/entities/ServerClockSync" },
+      "description": "Authoritative server clock probe"
+    },
+    "/users/{userId}/accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/BankAccountRecord" },
+      "description": "Player bank, brokerage, and crypto accounts"
+    },
+    "/users/{userId}/businesses/{businessId}": {
+      "schema": { "$ref": "#/entities/PlayerBusiness" },
+      "description": "Player-owned businesses"
+    },
+    "/users/{userId}/holdings/{holdingId}": {
+      "schema": { "$ref": "#/entities/PortfolioHolding" },
+      "description": "Player investment portfolio holdings"
+    },
+    "/users/{userId}/bonds/{bondId}": {
+      "schema": { "$ref": "#/entities/BondPosition" },
+      "description": "Player bond holdings"
+    },
+    "/users/{userId}/derivatives/{derivativeId}": {
+      "schema": { "$ref": "#/entities/DerivativePosition" },
+      "description": "Player futures and options contracts"
+    },
+    "/users/{userId}/loans/{loanId}": {
+      "schema": { "$ref": "#/entities/LoanRecord" },
+      "description": "Player personal and corporate loans"
+    },
+    "/users/{userId}/assets/{assetId}": {
+      "schema": { "$ref": "#/entities/PhysicalAsset" },
+      "description": "Player physical assets and infrastructure"
+    },
+    "/users/{userId}/contracts/{contractId}": {
+      "schema": { "$ref": "#/entities/TradeContract" },
+      "description": "Player trade and logistics contracts"
+    },
+    "/users/{userId}/ledger/{entryId}": {
+      "schema": { "$ref": "#/entities/LedgerEntry" },
+      "description": "Immutable financial audit ledger"
+    },
+    "/users/{userId}/taxRecords/{taxId}": {
+      "schema": { "$ref": "#/entities/TaxRecord" },
+      "description": "Tax filings and audit records"
+    },
+    "/users/{userId}/relationships/{relId}": {
+      "schema": { "$ref": "#/entities/SocialRelationship" },
+      "description": "Family and mentor social network"
+    },
+    "/users/{userId}/workHistory/{entryId}": {
+      "schema": { "$ref": "#/entities/WorkHistoryEntry" },
+      "description": "Career history"
+    },
+    "/users/{userId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/EmpireNotification" },
+      "description": "Notifications and offline reports"
+    },
+    "/countries/{countryId}": {
+      "schema": { "$ref": "#/entities/WorldCountry" },
+      "description": "Global countries and macroeconomic policy"
+    },
+    "/companies/{companyId}": {
+      "schema": { "$ref": "#/entities/PublicCompany" },
+      "description": "Public stock market and job market corporations"
+    },
+    "/tradeOffers/{offerId}": {
+      "schema": { "$ref": "#/entities/TradeOffer" },
+      "description": "Global trade marketplace offers"
+    },
+    "/banks/{bankId}": {
+      "schema": { "$ref": "#/entities/FinancialInstitution" },
+      "description": "Global financial institutions"
+    },
+    "/worldEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/WorldEvent" },
+      "description": "Dynamic macroeconomic world events"
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public player leaderboard summary"
+    }
+  }
+}

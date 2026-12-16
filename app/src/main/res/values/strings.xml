@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Global Empire</string>
+    <string name="auth_title">GLOBAL EMPIRE</string>
+    <string name="auth_subtitle">Persistent Global Economic, Corporate &amp; Geopolitical Simulation</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="cd_hero_banner">Global Empire illuminated financial skyline and world map</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "Global Empire",
+  "description": "Persistent global multiplayer economic, corporate, financial, and geopolitical simulation game.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,598 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Reusable Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isStringList(lst, maxLen) {
+      return lst is list && lst.size() <= maxLen && (lst.size() == 0 || lst[0] is string);
+    }
+
+    // --- ENTITY VALIDATION BLUEPRINTS ---
+
+    function isValidPlayerProfile(data) {
+      return data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+             data.empireTitle is string && data.empireTitle.size() >= 1 && data.empireTitle.size() <= 40 &&
+             data.countryId is string && data.countryId.size() >= 1 && data.countryId.size() <= 40 &&
+             data.cityId is string && data.cityId.size() >= 1 && data.cityId.size() <= 40 &&
+             data.currencyCode is string && data.currencyCode.size() >= 3 && data.currencyCode.size() <= 6 &&
+             data.cashBalance is number && data.cashBalance >= 0.0 &&
+             data.bankBalance is number && data.bankBalance >= 0.0 &&
+             data.netWorth is number &&
+             data.monthlyIncome is number && data.monthlyIncome >= 0.0 &&
+             data.occupation is string && data.occupation.size() <= 60 &&
+             data.employerId is string && data.employerId.size() <= 64 &&
+             data.employerName is string && data.employerName.size() <= 60 &&
+             data.salary is number && data.salary >= 0.0 &&
+             data.educationLevel is string && data.educationLevel.size() >= 1 && data.educationLevel.size() <= 40 &&
+             data.specialization is string && data.specialization.size() >= 1 && data.specialization.size() <= 40 &&
+             data.skillFinance is int && data.skillFinance >= 0 && data.skillFinance <= 100 &&
+             data.skillManagement is int && data.skillManagement >= 0 && data.skillManagement <= 100 &&
+             data.skillTrade is int && data.skillTrade >= 0 && data.skillTrade <= 100 &&
+             data.skillPolitics is int && data.skillPolitics >= 0 && data.skillPolitics <= 100 &&
+             data.health is int && data.health >= 0 && data.health <= 100 &&
+             data.energy is int && data.energy >= 0 && data.energy <= 100 &&
+             data.hunger is int && data.hunger >= 0 && data.hunger <= 100 &&
+             data.reputation is int && data.reputation >= 0 && data.reputation <= 100000 &&
+             data.creditScore is int && data.creditScore >= 300 && data.creditScore <= 850 &&
+             data.politicalRole is string && data.politicalRole.size() <= 50 &&
+             data.governedCountryId is string && data.governedCountryId.size() <= 40 &&
+             data.bankrupt is bool &&
+             data.miningHashRate is int && data.miningHashRate >= 0 && data.miningHashRate <= 100000 &&
+             data.achievementsCount is int && data.achievementsCount >= 0 && data.achievementsCount <= 1000 &&
+             data.totalTicksSimulated is int && data.totalTicksSimulated >= 0 &&
+             (!('lastSimulatedAt' in data) || isValidTimestamp(data.lastSimulatedAt)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBankAccount(data) {
+      return data.userId == request.auth.uid &&
+             data.bankId is string && data.bankId.size() >= 1 && data.bankId.size() <= 64 &&
+             data.bankName is string && data.bankName.size() >= 1 && data.bankName.size() <= 60 &&
+             data.accountType in ['PERSONAL', 'BUSINESS', 'BROKERAGE', 'CRYPTO_WALLET'] &&
+             data.currencyCode is string && data.currencyCode.size() >= 3 && data.currencyCode.size() <= 6 &&
+             data.balance is number && data.balance >= 0.0 &&
+             data.interestRate is number && data.interestRate >= 0.0 && data.interestRate <= 0.35 &&
+             data.active is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPlayerBusiness(data) {
+      return data.userId == request.auth.uid &&
+             data.publicCompanyId is string && data.publicCompanyId.size() <= 64 &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 60 &&
+             data.industry is string && data.industry.size() >= 1 && data.industry.size() <= 40 &&
+             data.countryId is string && data.countryId.size() >= 1 && data.countryId.size() <= 40 &&
+             data.cityId is string && data.cityId.size() >= 1 && data.cityId.size() <= 40 &&
+             data.cashReserve is number && data.cashReserve >= 0.0 &&
+             data.revenuePerTick is number && data.revenuePerTick >= 0.0 &&
+             data.expensesPerTick is number && data.expensesPerTick >= 0.0 &&
+             data.inventoryUnits is int && data.inventoryUnits >= 0 &&
+             data.warehouseCapacity is int && data.warehouseCapacity >= 10 &&
+             data.branchesCount is int && data.branchesCount >= 1 && data.branchesCount <= 500 &&
+             data.employeesCount is int && data.employeesCount >= 0 && data.employeesCount <= 50000 &&
+             data.avgSalary is number && data.avgSalary >= 0.0 &&
+             data.debtAmount is number && data.debtAmount >= 0.0 &&
+             data.valuation is number && data.valuation >= 0.0 &&
+             data.creditRating in ['AAA', 'AA', 'A', 'BBB', 'BB', 'CCC', 'D'] &&
+             data.status in ['ACTIVE', 'SUSPENDED', 'RESTRUCTURING', 'BANKRUPT', 'ACQUIRED'] &&
+             data.publiclyTraded is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidHolding(data) {
+      return data.userId == request.auth.uid &&
+             data.assetClass in ['STOCK', 'CRYPTO', 'FOREX', 'COMMODITY', 'REAL_ESTATE', 'INFRASTRUCTURE'] &&
+             data.symbol is string && data.symbol.size() >= 1 && data.symbol.size() <= 32 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             data.quantity is number && data.quantity >= 0.0 &&
+             data.avgCost is number && data.avgCost >= 0.0 &&
+             data.currentPrice is number && data.currentPrice >= 0.0 &&
+             data.dividendYield is number && data.dividendYield >= 0.0 && data.dividendYield <= 0.50 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBond(data) {
+      return data.userId == request.auth.uid &&
+             data.issuerName is string && data.issuerName.size() >= 1 && data.issuerName.size() <= 60 &&
+             data.bondType in ['GOVERNMENT', 'CORPORATE'] &&
+             data.principal is number && data.principal > 0.0 &&
+             data.couponRate is number && data.couponRate >= 0.0 && data.couponRate <= 0.35 &&
+             data.accruedInterest is number && data.accruedInterest >= 0.0 &&
+             data.ticksRemaining is int && data.ticksRemaining >= 0 &&
+             data.status in ['ACTIVE', 'MATURED', 'DEFAULTED'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDerivative(data) {
+      return data.userId == request.auth.uid &&
+             data.underlyingSymbol is string && data.underlyingSymbol.size() >= 1 && data.underlyingSymbol.size() <= 32 &&
+             data.contractType in ['FUTURE', 'CALL_OPTION', 'PUT_OPTION'] &&
+             data.direction in ['LONG', 'SHORT'] &&
+             data.strikePrice is number && data.strikePrice > 0.0 &&
+             data.entryPrice is number && data.entryPrice > 0.0 &&
+             data.notionalUnits is number && data.notionalUnits > 0.0 &&
+             data.marginLocked is number && data.marginLocked >= 0.0 &&
+             data.ticksToExpiry is int && data.ticksToExpiry >= 0 &&
+             data.status in ['OPEN', 'SETTLED', 'EXPIRED'] &&
+             data.realizedPnl is number &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidLoan(data) {
+      return data.userId == request.auth.uid &&
+             data.lenderName is string && data.lenderName.size() >= 1 && data.lenderName.size() <= 60 &&
+             data.loanType in ['PERSONAL', 'BUSINESS', 'MORTGAGE', 'CENTRAL_LIQUIDITY'] &&
+             data.principal is number && data.principal > 0.0 &&
+             data.remainingBalance is number && data.remainingBalance >= 0.0 &&
+             data.interestRate is number && data.interestRate >= 0.0 && data.interestRate <= 0.50 &&
+             data.status in ['ACTIVE', 'RESTRUCTURED', 'DEFAULTED', 'PAID'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPhysicalAsset(data) {
+      return data.userId == request.auth.uid &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 30 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             data.countryId is string && data.countryId.size() >= 1 && data.countryId.size() <= 40 &&
+             data.purchaseValue is number && data.purchaseValue > 0.0 &&
+             data.currentValue is number && data.currentValue >= 0.0 &&
+             data.maintenancePerTick is number && data.maintenancePerTick >= 0.0 &&
+             data.yieldPerTick is number && data.yieldPerTick >= 0.0 &&
+             data.conditionPct is int && data.conditionPct >= 0 && data.conditionPct <= 100 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTradeContract(data) {
+      return data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 80 &&
+             data.commodity is string && data.commodity.size() >= 1 && data.commodity.size() <= 40 &&
+             data.transportMode in ['SHIPPING', 'AIR', 'LAND', 'WAREHOUSE'] &&
+             data.originCountry is string && data.originCountry.size() >= 1 && data.originCountry.size() <= 40 &&
+             data.destCountry is string && data.destCountry.size() >= 1 && data.destCountry.size() <= 40 &&
+             data.units is int && data.units > 0 &&
+             data.contractValue is number && data.contractValue >= 0.0 &&
+             data.tariffPaid is number && data.tariffPaid >= 0.0 &&
+             data.ticksRemaining is int && data.ticksRemaining >= 0 &&
+             data.status in ['IN_TRANSIT', 'DELIVERED', 'AUCTION_ACTIVE', 'CANCELLED'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidLedgerEntry(data) {
+      return data.userId == request.auth.uid &&
+             data.idempotencyKey is string && data.idempotencyKey.size() >= 1 && data.idempotencyKey.size() <= 80 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+             data.description is string && data.description.size() >= 1 && data.description.size() <= 140 &&
+             data.amount is number &&
+             data.taxAmount is number && data.taxAmount >= 0.0 &&
+             data.balanceAfter is number &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidTaxRecord(data) {
+      return data.userId == request.auth.uid &&
+             data.taxType in ['INCOME', 'CORPORATE', 'SALES', 'PROPERTY', 'IMPORT', 'EXPORT', 'INVESTMENT', 'TRANSACTION'] &&
+             data.countryId is string && data.countryId.size() >= 1 && data.countryId.size() <= 40 &&
+             data.taxableAmount is number && data.taxableAmount >= 0.0 &&
+             data.taxPaid is number && data.taxPaid >= 0.0 &&
+             data.exemptionApplied is number && data.exemptionApplied >= 0.0 &&
+             data.auditStatus in ['COMPLIANT', 'AUDITED', 'INCENTIVE_GRANTED'] &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidRelationship(data) {
+      return data.userId == request.auth.uid &&
+             data.personName is string && data.personName.size() >= 1 && data.personName.size() <= 50 &&
+             data.relationType in ['FAMILY', 'SPOUSE', 'MENTOR', 'PARTNER', 'ALLY'] &&
+             data.trustLevel is int && data.trustLevel >= 0 && data.trustLevel <= 100 &&
+             data.supportBonus is number && data.supportBonus >= 0.0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidWorkHistory(data) {
+      return data.userId == request.auth.uid &&
+             data.roleTitle is string && data.roleTitle.size() >= 1 && data.roleTitle.size() <= 60 &&
+             data.companyName is string && data.companyName.size() >= 1 && data.companyName.size() <= 60 &&
+             data.countryId is string && data.countryId.size() >= 1 && data.countryId.size() <= 40 &&
+             data.salary is number && data.salary >= 0.0 &&
+             data.status in ['CURRENT', 'COMPLETED', 'PROMOTED'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidNotification(data) {
+      return data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.message is string && data.message.size() >= 1 && data.message.size() <= 240 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 30 &&
+             data.readFlag is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidWorldCountry(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 50 &&
+             data.code is string && data.code.size() >= 2 && data.code.size() <= 4 &&
+             data.capital is string && data.capital.size() >= 1 && data.capital.size() <= 50 &&
+             data.currencyCode is string && data.currencyCode.size() >= 3 && data.currencyCode.size() <= 5 &&
+             data.fxToUsd is number && data.fxToUsd > 0.0 && data.fxToUsd <= 100000.0 &&
+             data.populationMillions is number && data.populationMillions > 0.0 &&
+             data.gdpBillions is number && data.gdpBillions > 0.0 &&
+             data.inflationRate is number && data.inflationRate >= -0.10 && data.inflationRate <= 0.50 &&
+             data.centralBankRate is number && data.centralBankRate >= 0.0025 && data.centralBankRate <= 0.30 &&
+             data.incomeTaxRate is number && data.incomeTaxRate >= 0.02 && data.incomeTaxRate <= 0.55 &&
+             data.corporateTaxRate is number && data.corporateTaxRate >= 0.02 && data.corporateTaxRate <= 0.50 &&
+             data.salesTaxRate is number && data.salesTaxRate >= 0.0 && data.salesTaxRate <= 0.25 &&
+             data.importTariffRate is number && data.importTariffRate >= 0.0 && data.importTariffRate <= 0.45 &&
+             data.exportTariffRate is number && data.exportTariffRate >= 0.0 && data.exportTariffRate <= 0.35 &&
+             data.publicDebtBillions is number && data.publicDebtBillions >= 0.0 &&
+             data.treasuryBalanceBillions is number && data.treasuryBalanceBillions >= 0.0 &&
+             data.infrastructureScore is int && data.infrastructureScore >= 0 && data.infrastructureScore <= 100 &&
+             data.portsCount is int && data.portsCount >= 0 && data.portsCount <= 200 &&
+             data.airportsCount is int && data.airportsCount >= 0 && data.airportsCount <= 500 &&
+             isStringList(data.resources, 12) &&
+             isStringList(data.industries, 12) &&
+             isStringList(data.cities, 12) &&
+             isStringList(data.tradeAgreementWith, 24) &&
+             data.governorUserId is string && data.governorUserId.size() <= 128 &&
+             data.governorName is string && data.governorName.size() <= 50 &&
+             data.cabinetSummary is string && data.cabinetSummary.size() <= 160 &&
+             data.activeLaw is string && data.activeLaw.size() <= 120 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPublicCompany(data) {
+      return data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 60 &&
+             data.ticker is string && data.ticker.size() >= 2 && data.ticker.size() <= 8 &&
+             data.industry is string && data.industry.size() >= 1 && data.industry.size() <= 40 &&
+             data.countryId is string && data.countryId.size() >= 1 && data.countryId.size() <= 40 &&
+             data.cityId is string && data.cityId.size() >= 1 && data.cityId.size() <= 40 &&
+             data.sharePrice is number && data.sharePrice >= 0.1 && data.sharePrice <= 1000000.0 &&
+             data.totalShares is int && data.totalShares >= 100 && data.totalShares <= 100000000 &&
+             data.availableShares is int && data.availableShares >= 0 && data.availableShares <= data.totalShares &&
+             data.dividendYield is number && data.dividendYield >= 0.0 && data.dividendYield <= 0.35 &&
+             data.valuation is number && data.valuation >= 0.0 &&
+             data.revenuePerTick is number && data.revenuePerTick >= 0.0 &&
+             data.profitMargin is number && data.profitMargin >= -1.0 && data.profitMargin <= 1.0 &&
+             data.employeeCount is int && data.employeeCount >= 0 && data.employeeCount <= 200000 &&
+             data.openJobsCount is int && data.openJobsCount >= 0 && data.openJobsCount <= 10000 &&
+             data.salaryOffered is number && data.salaryOffered >= 100.0 && data.salaryOffered <= 1000000.0 &&
+             data.creditRating in ['AAA', 'AA', 'A', 'BBB', 'BB', 'CCC', 'D'] &&
+             data.status in ['ACTIVE', 'SUSPENDED', 'RESTRUCTURING', 'BANKRUPT', 'ACQUIRED'] &&
+             data.publiclyTraded is bool &&
+             data.npcControlled is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTradeOffer(data) {
+      return data.sellerId is string && data.sellerId.size() >= 1 && data.sellerId.size() <= 128 &&
+             data.sellerName is string && data.sellerName.size() >= 1 && data.sellerName.size() <= 50 &&
+             data.marketTier in ['LOCAL', 'WHOLESALE', 'RETAIL', 'IMPORT_EXPORT', 'AUCTION', 'TENDER'] &&
+             data.commodity is string && data.commodity.size() >= 1 && data.commodity.size() <= 40 &&
+             data.category in ['RAW_MATERIAL', 'FINISHED_GOOD', 'LOGISTICS'] &&
+             data.countryId is string && data.countryId.size() >= 1 && data.countryId.size() <= 40 &&
+             data.unitsAvailable is int && data.unitsAvailable >= 0 && data.unitsAvailable <= 10000000 &&
+             data.unitPrice is number && data.unitPrice >= 0.01 && data.unitPrice <= 10000000.0 &&
+             data.tariffRate is number && data.tariffRate >= 0.0 && data.tariffRate <= 0.45 &&
+             data.transportCost is number && data.transportCost >= 0.0 && data.transportCost <= 1000000.0 &&
+             data.status in ['OPEN', 'FULFILLED', 'CANCELLED'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidFinancialInstitution(data) {
+      return data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 60 &&
+             data.institutionType in ['COMMERCIAL_BANK', 'CENTRAL_BANK', 'INVESTMENT_BANK', 'BROKER', 'INSURANCE', 'INVESTMENT_FUND', 'CURRENCY_EXCHANGE', 'CRYPTO_EXCHANGE'] &&
+             data.countryId is string && data.countryId.size() >= 1 && data.countryId.size() <= 40 &&
+             data.depositRate is number && data.depositRate >= 0.0 && data.depositRate <= 0.25 &&
+             data.loanRate is number && data.loanRate >= 0.005 && data.loanRate <= 0.40 &&
+             data.reserveRatio is number && data.reserveRatio >= 0.05 && data.reserveRatio <= 0.90 &&
+             data.capitalBillions is number && data.capitalBillions >= 0.0 &&
+             data.creditRating in ['AAA', 'AA', 'A', 'BBB', 'BB'] &&
+             data.npcControlled is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidWorldEvent(data) {
+      return data.title is string && data.title.size() >= 2 && data.title.size() <= 80 &&
+             data.description is string && data.description.size() >= 2 && data.description.size() <= 240 &&
+             data.category is string && data.category.size() >= 2 && data.category.size() <= 40 &&
+             data.scope in ['GLOBAL', 'REGIONAL', 'NATIONAL'] &&
+             data.countryId is string && data.countryId.size() <= 40 &&
+             data.affectedIndustry is string && data.affectedIndustry.size() >= 1 && data.affectedIndustry.size() <= 40 &&
+             data.severity is int && data.severity >= 1 && data.severity <= 5 &&
+             data.priceMultiplier is number && data.priceMultiplier >= 0.40 && data.priceMultiplier <= 2.50 &&
+             data.growthImpact is number && data.growthImpact >= -0.25 && data.growthImpact <= 0.25 &&
+             data.durationTicks is int && data.durationTicks >= 0 && data.durationTicks <= 100 &&
+             data.active is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+             data.empireTitle is string && data.empireTitle.size() >= 1 && data.empireTitle.size() <= 40 &&
+             data.countryId is string && data.countryId.size() >= 1 && data.countryId.size() <= 40 &&
+             data.netWorth is number &&
+             data.monthlyIncome is number && data.monthlyIncome >= 0.0 &&
+             data.companyValue is number && data.companyValue >= 0.0 &&
+             data.investmentReturnPct is number && data.investmentReturnPct >= -100.0 && data.investmentReturnPct <= 100000.0 &&
+             data.assetsValue is number && data.assetsValue >= 0.0 &&
+             data.creditScore is int && data.creditScore >= 300 && data.creditScore <= 850 &&
+             data.industrialOutput is int && data.industrialOutput >= 0 &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // --- USER-ISOLATED COLLECTIONS ---
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(userId) && isValidPlayerProfile(incoming());
+      allow update: if isOwner(userId) && isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidPlayerProfile(incoming());
+      allow delete: if false;
+
+      match /sync/{syncId} {
+        allow get, list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(syncId) &&
+                                 incoming().userId == request.auth.uid &&
+                                 incoming().keys().hasOnly(['userId', 'serverTime']) &&
+                                 isValidTimestamp(incoming().serverTime);
+        allow delete: if false;
+      }
+
+      match /accounts/{accountId} {
+        allow get, delete: if isOwner(userId) && isValidId(accountId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(accountId) && isValidBankAccount(incoming());
+        allow update: if isOwner(userId) && isValidId(accountId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidBankAccount(incoming());
+      }
+
+      match /businesses/{businessId} {
+        allow get, delete: if isOwner(userId) && isValidId(businessId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(businessId) && isValidPlayerBusiness(incoming());
+        allow update: if isOwner(userId) && isValidId(businessId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidPlayerBusiness(incoming());
+      }
+
+      match /holdings/{holdingId} {
+        allow get, delete: if isOwner(userId) && isValidId(holdingId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(holdingId) && isValidHolding(incoming());
+        allow update: if isOwner(userId) && isValidId(holdingId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidHolding(incoming());
+      }
+
+      match /bonds/{bondId} {
+        allow get, delete: if isOwner(userId) && isValidId(bondId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(bondId) && isValidBond(incoming());
+        allow update: if isOwner(userId) && isValidId(bondId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidBond(incoming());
+      }
+
+      match /derivatives/{derivativeId} {
+        allow get, delete: if isOwner(userId) && isValidId(derivativeId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(derivativeId) && isValidDerivative(incoming());
+        allow update: if isOwner(userId) && isValidId(derivativeId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidDerivative(incoming());
+      }
+
+      match /loans/{loanId} {
+        allow get, delete: if isOwner(userId) && isValidId(loanId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(loanId) && isValidLoan(incoming());
+        allow update: if isOwner(userId) && isValidId(loanId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidLoan(incoming());
+      }
+
+      match /assets/{assetId} {
+        allow get, delete: if isOwner(userId) && isValidId(assetId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(assetId) && isValidPhysicalAsset(incoming());
+        allow update: if isOwner(userId) && isValidId(assetId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidPhysicalAsset(incoming());
+      }
+
+      match /contracts/{contractId} {
+        allow get, delete: if isOwner(userId) && isValidId(contractId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(contractId) && isValidTradeContract(incoming());
+        allow update: if isOwner(userId) && isValidId(contractId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTradeContract(incoming());
+      }
+
+      // Immutable Audit Financial Ledger
+      match /ledger/{entryId} {
+        allow get: if isOwner(userId) && isValidId(entryId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(entryId) && isValidLedgerEntry(incoming());
+        allow update, delete: if false;
+      }
+
+      match /taxRecords/{taxId} {
+        allow get: if isOwner(userId) && isValidId(taxId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(taxId) && isValidTaxRecord(incoming());
+        allow update, delete: if false;
+      }
+
+      match /relationships/{relId} {
+        allow get, delete: if isOwner(userId) && isValidId(relId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(relId) && isValidRelationship(incoming());
+        allow update: if isOwner(userId) && isValidId(relId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidRelationship(incoming());
+      }
+
+      match /workHistory/{entryId} {
+        allow get: if isOwner(userId) && isValidId(entryId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(entryId) && isValidWorkHistory(incoming());
+        allow update: if isOwner(userId) && isValidId(entryId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidWorkHistory(incoming());
+        allow delete: if false;
+      }
+
+      match /notifications/{notifId} {
+        allow get, delete: if isOwner(userId) && isValidId(notifId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(notifId) && isValidNotification(incoming());
+        allow update: if isOwner(userId) && isValidId(notifId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidNotification(incoming());
+      }
+    }
+
+    // --- SHARED MULTIPLAYER WORLD COLLECTIONS (Zero PII) ---
+
+    match /countries/{countryId} {
+      allow get: if isSignedIn() && isValidId(countryId);
+      allow list: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(countryId) && isValidWorldCountry(incoming()) &&
+                       (incoming().governorUserId == '' || incoming().governorUserId == request.auth.uid);
+      allow update: if isSignedIn() && isValidId(countryId) &&
+                       isValidWorldCountry(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         existing().governorUserId == '' ||
+                         existing().governorUserId == request.auth.uid ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['fxToUsd', 'gdpBillions', 'inflationRate', 'treasuryBalanceBillions', 'updatedAt'])
+                       );
+      allow delete: if false;
+    }
+
+    match /companies/{companyId} {
+      allow get: if isSignedIn() && isValidId(companyId);
+      allow list: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(companyId) && isValidPublicCompany(incoming()) &&
+                       (incoming().ownerId == request.auth.uid || incoming().ownerId == 'npc_system');
+      allow update: if isSignedIn() && isValidId(companyId) &&
+                       isValidPublicCompany(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         existing().ownerId == request.auth.uid ||
+                         existing().ownerId == 'npc_system' ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['availableShares', 'sharePrice', 'valuation', 'employeeCount', 'openJobsCount', 'ownerId', 'status', 'updatedAt'])
+                       );
+      allow delete: if false;
+    }
+
+    match /tradeOffers/{offerId} {
+      allow get: if isSignedIn() && isValidId(offerId);
+      allow list: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(offerId) && isValidTradeOffer(incoming()) &&
+                       (incoming().sellerId == request.auth.uid || incoming().sellerId == 'npc_system');
+      allow update: if isSignedIn() && isValidId(offerId) &&
+                       isValidTradeOffer(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         existing().sellerId == request.auth.uid ||
+                         existing().sellerId == 'npc_system' ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['unitsAvailable', 'status', 'updatedAt'])
+                       );
+      allow delete: if false;
+    }
+
+    match /banks/{bankId} {
+      allow get: if isSignedIn() && isValidId(bankId);
+      allow list: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(bankId) && isValidFinancialInstitution(incoming()) &&
+                       (incoming().ownerId == request.auth.uid || incoming().ownerId == 'npc_system');
+      allow update: if isSignedIn() && isValidId(bankId) &&
+                       isValidFinancialInstitution(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       (existing().ownerId == request.auth.uid || existing().ownerId == 'npc_system');
+      allow delete: if false;
+    }
+
+    match /worldEvents/{eventId} {
+      allow get: if isSignedIn() && isValidId(eventId);
+      allow list: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(eventId) && isValidWorldEvent(incoming());
+      allow update: if isSignedIn() && isValidId(eventId) &&
+                       isValidWorldEvent(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['durationTicks', 'active', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /leaderboard/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn();
+      allow create, update: if isOwner(userId) && isValidId(userId) && isValidLeaderboardEntry(incoming());
+      allow delete: if false;
+    }
+  }
+}
